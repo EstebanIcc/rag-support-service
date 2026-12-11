@@ -48,7 +48,7 @@ router.post('/', async (req, res) => {
       ctxError = err.message;
       const status = err.response?.status;
       if (status === 401 || status === 403) {
-        ctxError = 'JELOU_DB_TOKEN inválido o expirado (HTTP ' + status + '). Renueva el token en .env';
+        ctxError = 'JELOU_DATABASE_API_KEY inválida (HTTP ' + status + '). Revisa la API key en .env';
       }
       console.error('[/ask] ⚠ Error cargando contexto Jelou:', ctxError);
       // No bloqueamos el flujo: el agente responde sin historial
@@ -77,7 +77,7 @@ router.post('/', async (req, res) => {
         saveError = err.message;
         const status = err.response?.status;
         if (status === 401 || status === 403) {
-          saveError = 'JELOU_DB_TOKEN inválido o expirado (HTTP ' + status + '). Contexto no guardado.';
+          saveError = 'JELOU_DATABASE_API_KEY inválida (HTTP ' + status + '). Contexto no guardado.';
         }
         console.error('[/ask] ⚠ Error guardando contexto Jelou:', saveError);
       }

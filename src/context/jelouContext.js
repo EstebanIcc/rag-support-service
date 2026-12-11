@@ -17,18 +17,17 @@ const httpsAgent = new https.Agent({ keepAlive: false });
  *   3. appendAndSave(rowId, referenceId, turns, newTurn) → actualiza con el nuevo turn
  */
 
-const DB_BASE_URL = "https://api.jelou.ai/v2/databases/9929/rows";
+const DB_BASE_URL = "https://gateway.jelou.ai/platform/v2/databases/9929/rows";
 
 function getAuthHeader() {
-  const token = process.env.JELOU_DB_TOKEN;
-  if (!token) throw new Error("JELOU_DB_TOKEN no está configurado en .env");
-  return { Authorization: "Basic " + token };
+  const apiKey = process.env.JELOU_DATABASE_API_KEY;
+  if (!apiKey) throw new Error("JELOU_DATABASE_API_KEY no está configurado en .env");
+  return { "x-api-key": apiKey };
 }
 
 const BASE_HEADERS = {
   "Content-Type": "application/json",
   "Accept-Language": "es",
-  authority: "api.jelou.ai",
 };
 
 // ── Busca un registro existente por referenceId ────────────────────────────
@@ -100,13 +99,13 @@ export async function getOrCreateContext(referenceId) {
   console.log("[jelouContext] No existe. Creando registro nuevo...");
 
   const postBody = { ReferenceId: referenceId, context: "[]" };
-  const authHeader = getAuthHeader().Authorization;
+  getAuthHeader(); // valida que exista la API key antes de loguear
 
   console.log("\n[jelouContext] ══ CURL POST EQUIVALENTE ══");
   console.log(
     "curl --request POST \\\n" +
     "  --url '" + DB_BASE_URL + "' \\\n" +
-    "  --header 'Authorization: " + authHeader + "' \\\n" +
+    "  --header 'x-api-key: ***' \\\n" +
     "  --header 'Content-Type: application/json' \\\n" +
     "  --header 'Accept-Language: es' \\\n" +
     "  --data-raw '" + JSON.stringify(postBody).replace(/'/g, "\\'") + "'"
@@ -187,12 +186,12 @@ export async function appendAndSave(
   const putUrl  = DB_BASE_URL + "/" + rowId;
 
   // ── Curl equivalente (para comparar con el curl manual) ──
-  const authHeader = getAuthHeader().Authorization;
+  getAuthHeader(); // valida que exista la API key antes de loguear
   console.log("\n[jelouContext] ══ CURL EQUIVALENTE ══");
   console.log(
     "curl --request PUT \\\n" +
     "  --url '" + putUrl + "' \\\n" +
-    "  --header 'Authorization: " + authHeader + "' \\\n" +
+    "  --header 'x-api-key: ***' \\\n" +
     "  --header 'Content-Type: application/json' \\\n" +
     "  --header 'Accept-Language: es' \\\n" +
     "  --header 'Origin: https://apps.jelou.ai' \\\n" +

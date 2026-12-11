@@ -237,14 +237,15 @@ export const jelouTicketModule = {
   },
 
   async execute({ ticket_id }) {
-    const token =
-      process.env.JELOU_API_TOKEN ||
-      "cFM1T2lrUUt2SFUzM1YyaUN2STdVc0NnTGtaTzZFOUY6VHl4ZXhsUl9EUk53MEV4LWd2ZmZZcldaUmhZc3U0amM1LU9MbU5PS2pkQXVRMlY2YW95WFEyVXAybVA3aUFhbg==";
+    const apiKey = process.env.JELOU_DATABASE_API_KEY;
+    if (!apiKey) {
+      throw new Error("JELOU_DATABASE_API_KEY no está configurado en .env");
+    }
 
     // Numérico → DB 5372 | Alfanumérico → DB 5352
     const isNumeric = /^\d+$/.test(ticket_id.trim());
     const dbId = isNumeric ? "5372" : "5352";
-    const dbUrl = "https://api.jelou.ai/v2/databases/" + dbId + "/rows";
+    const dbUrl = "https://gateway.jelou.ai/platform/v2/databases/" + dbId + "/rows";
 
     console.log("\n[consulta_ticket] Consultando ticket: " + ticket_id);
     console.log(
@@ -264,7 +265,7 @@ export const jelouTicketModule = {
       httpsAgent,
       params: { page: 1, search: ticket_id, searchBy: "Ticket" },
       headers: {
-        Authorization: "Basic " + token,
+        "x-api-key": apiKey,
         "Content-Type": "application/json",
       },
     });

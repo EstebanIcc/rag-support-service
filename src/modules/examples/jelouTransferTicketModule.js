@@ -3,7 +3,7 @@ import https from 'https';
 
 const httpsAgent = new https.Agent({ keepAlive: false });
 
-const DB_URL = 'https://api.jelou.ai/v2/databases/6500/rows';
+const DB_URL = 'https://gateway.jelou.ai/platform/v2/databases/6500/rows';
 const ASSIGN_URL = 'https://api.jelou.ai/v1/support-tickets/assign';
 
 function getOperatorSessionId() {
@@ -36,6 +36,19 @@ function getAuthHeader() {
     throw new Error('JELOU_API_TOKEN no está configurado en .env');
   }
   return { Authorization: 'Basic ' + token };
+}
+
+// Bases de datos v2 vía gateway: autenticación con x-api-key
+function getDbHeaders() {
+  const apiKey = process.env.JELOU_DATABASE_API_KEY;
+  if (!apiKey) {
+    throw new Error('JELOU_DATABASE_API_KEY no está configurado en .env');
+  }
+  return {
+    'x-api-key': apiKey,
+    'Content-Type': 'application/json',
+    'Accept-Language': 'es',
+  };
 }
 
 const BASE_HEADERS = {
@@ -127,7 +140,7 @@ export const jelouTransferTicketModule = {
         timeout: 15000,
         httpsAgent,
         params: { search: ticketId, searchBy: 'Ticket' },
-        headers: { ...getAuthHeader(), ...BASE_HEADERS },
+        headers: getDbHeaders(),
       });
 
       console.log('[transferir_ticket_plataforma] GET DB 6500 HTTP', searchResponse.status);
